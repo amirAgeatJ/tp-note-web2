@@ -10,8 +10,9 @@ Serveur : http://localhost:4000
 
 ## Token animateur de test
 
-Voir le fichier .env (copie de .env.example) :
 ADMIN_TOKEN=secret123
+
+(valeur par défaut, utilisée même sans fichier .env ; modifiable en créant un .env à partir de .env.example)
 
 ## Avancement
 

@@ -1,7 +1,9 @@
 services:
   server:
     build: ./server
-    env_file: .env
+    environment:
+      - PORT=4000
+      - ADMIN_TOKEN=${ADMIN_TOKEN:-secret123}
     ports:
       - "4000:4000"
 
