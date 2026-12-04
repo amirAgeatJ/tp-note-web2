@@ -1,0 +1,50 @@
+body {
+  font-family: system-ui, sans-serif;
+  max-width: 640px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  color: #1a1a2e;
+}
+
+h1 {
+  font-size: 1.5rem;
+}
+
+.status {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+.status.ok {
+  background: #d4f7dc;
+  color: #126b2f;
+}
+
+.status.ko {
+  background: #ffd9d9;
+  color: #8a1c1c;
+}
+
+.error {
+  color: #c0392b;
+  font-weight: bold;
+}
+
+input,
+button,
+select {
+  font-size: 1rem;
+  padding: 0.5rem;
+  margin: 0.25rem 0;
+}
+
+button {
+  cursor: pointer;
+}
+
+ul {
+  padding-left: 1.2rem;
+}
