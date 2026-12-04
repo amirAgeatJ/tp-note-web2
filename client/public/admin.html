@@ -9,6 +9,23 @@
   <h1>Sondage en direct — Animateur</h1>
   <p>Statut : <span id="status" class="status ko">déconnecté</span></p>
 
+  <form id="token-form">
+    <input id="token-input" type="password" placeholder="Token animateur" required />
+    <button type="submit">Entrer</button>
+  </form>
+  <p id="token-error" class="error"></p>
+
+  <div id="poll-open" style="display:none">
+    <h2>Ouvrir un sondage</h2>
+    <form id="poll-open-form">
+      <select id="poll-room"></select><br />
+      <input id="poll-question" type="text" placeholder="Question" required /><br />
+      <textarea id="poll-choices" rows="4" placeholder="Un choix par ligne (2 à 4)" required></textarea><br />
+      <button type="submit">Ouvrir</button>
+    </form>
+    <p id="poll-open-result"></p>
+  </div>
+
   <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
   <script src="config.js"></script>
   <script src="admin.js"></script>
