@@ -8,6 +8,55 @@ const roomsEl = document.querySelector("#rooms");
 const roomsListEl = document.querySelector("#rooms-list");
 const roomCurrentEl = document.querySelector("#room-current");
 const roomPresenceEl = document.querySelector("#room-presence");
+const pollSectionEl = document.querySelector("#poll-section");
+const pollNoneEl = document.querySelector("#poll-none");
+const pollEl = document.querySelector("#poll");
+const pollQuestionEl = document.querySelector("#poll-question");
+const pollResultsEl = document.querySelector("#poll-results");
+const pollChoicesEl = document.querySelector("#poll-choices");
+const pollVoteResultEl = document.querySelector("#poll-vote-result");
+
+function voter(pollId, choice) {
+  socket.emit("vote", { pollId, choice }, (res) => {
+    if (res.ok) {
+      pollVoteResultEl.textContent = "Vote enregistré";
+      pollVoteResultEl.className = "";
+      pollChoicesEl.innerHTML = "";
+    } else {
+      pollVoteResultEl.textContent = res.reason;
+      pollVoteResultEl.className = "error";
+    }
+  });
+}
+
+function afficherSondage(poll, results) {
+  pollSectionEl.style.display = "block";
+  pollNoneEl.style.display = "none";
+  pollEl.style.display = "block";
+  pollQuestionEl.textContent = poll.question;
+  pollResultsEl.innerHTML = "";
+  for (const choice of poll.choices) {
+    const li = document.createElement("li");
+    li.textContent = `${choice} : ${results[choice] ?? 0}`;
+    pollResultsEl.appendChild(li);
+  }
+  pollVoteResultEl.textContent = "";
+  pollChoicesEl.innerHTML = "";
+  if (poll.open) {
+    for (const choice of poll.choices) {
+      const btn = document.createElement("button");
+      btn.textContent = choice;
+      btn.addEventListener("click", () => voter(poll.id, choice));
+      pollChoicesEl.appendChild(btn);
+    }
+  }
+}
+
+function aucunSondage() {
+  pollSectionEl.style.display = "block";
+  pollNoneEl.style.display = "block";
+  pollEl.style.display = "none";
+}
 
 let socket = null;
 
@@ -52,6 +101,16 @@ function connecter(pseudo) {
 
   socket.on("room:joined", (room) => {
     roomCurrentEl.textContent = room;
+    aucunSondage();
+  });
+
+  socket.on("poll:opened", ({ poll, results }) => {
+    afficherSondage(poll, results);
+  });
+
+  socket.on("poll:closed", ({ poll, results }) => {
+    afficherSondage({ ...poll, open: false }, results);
+    pollVoteResultEl.textContent = "Sondage clos";
   });
 
   socket.on("room:presence", (pseudos) => {

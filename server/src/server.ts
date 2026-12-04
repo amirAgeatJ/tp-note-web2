@@ -24,7 +24,13 @@ const ROOMS = ["Salle A", "Salle B", "Salle C"];
 
 const participants = new Map<string, Participant>();
 const openPolls = new Map<string, Poll>();
+const pollVotes = new Map<number, Record<string, number>>();
+const pollVoters = new Map<number, Set<string>>();
 let pollIdCounter = 0;
+
+function resultats(poll: Poll): Record<string, number> {
+  return pollVotes.get(poll.id) ?? Object.fromEntries(poll.choices.map((c) => [c, 0]));
+}
 
 function pseudoPris(pseudo: string): boolean {
   for (const p of participants.values()) {
@@ -75,7 +81,49 @@ io.on("connection", (socket) => {
     socket.emit("room:joined", room);
     diffuserPresents(room);
     if (ancienneSalle && ancienneSalle !== room) diffuserPresents(ancienneSalle);
+
+    const poll = openPolls.get(room);
+    if (poll) socket.emit("poll:opened", { poll, results: resultats(poll) });
   });
+
+  socket.on(
+    "vote",
+    (input: { pollId?: unknown; choice?: unknown }, ack: (res: { ok: boolean; reason?: string }) => void) => {
+      const participant = participants.get(socket.id);
+      if (!participant) {
+        ack({ ok: false, reason: "Participant inconnu" });
+        return;
+      }
+
+      const poll = [...openPolls.values()].find((p) => p.id === input.pollId);
+      if (!poll) {
+        ack({ ok: false, reason: "Sondage clos" });
+        return;
+      }
+      if (participant.room !== poll.room) {
+        ack({ ok: false, reason: "Vous n'êtes pas dans cette salle" });
+        return;
+      }
+      const choice = input.choice;
+      if (typeof choice !== "string" || !poll.choices.includes(choice)) {
+        ack({ ok: false, reason: "Choix inconnu" });
+        return;
+      }
+      const voters = pollVoters.get(poll.id) ?? new Set<string>();
+      if (voters.has(participant.pseudo)) {
+        ack({ ok: false, reason: "Vous avez déjà voté" });
+        return;
+      }
+      voters.add(participant.pseudo);
+      pollVoters.set(poll.id, voters);
+
+      const counts = pollVotes.get(poll.id) ?? {};
+      counts[choice] = (counts[choice] ?? 0) + 1;
+      pollVotes.set(poll.id, counts);
+
+      ack({ ok: true });
+    }
+  );
 
   socket.on("disconnect", () => {
     const participant = participants.get(socket.id);
@@ -136,7 +184,26 @@ admin.on("connection", (socket) => {
       open: true,
     };
     openPolls.set(room, poll);
+    pollVotes.set(poll.id, Object.fromEntries(poll.choices.map((c) => [c, 0])));
+    io.to(room).emit("poll:opened", { poll, results: resultats(poll) });
     ack({ ok: true, poll });
+  });
+
+  socket.on("poll:close", (input: { room?: unknown }, ack: (res: { ok: boolean; reason?: string }) => void) => {
+    const room = input?.room;
+    if (typeof room !== "string") {
+      ack({ ok: false, reason: "Salle invalide" });
+      return;
+    }
+    const poll = openPolls.get(room);
+    if (!poll) {
+      ack({ ok: false, reason: "Aucun sondage ouvert dans cette salle" });
+      return;
+    }
+    poll.open = false;
+    openPolls.delete(room);
+    io.to(room).emit("poll:closed", { poll, results: resultats(poll) });
+    ack({ ok: true });
   });
 
   socket.on("disconnect", () => {

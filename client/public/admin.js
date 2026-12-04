@@ -8,6 +8,8 @@ const pollFormEl = document.querySelector("#poll-open-form");
 const pollQuestionEl = document.querySelector("#poll-question");
 const pollChoicesEl = document.querySelector("#poll-choices");
 const pollResultEl = document.querySelector("#poll-open-result");
+const pollCloseBtnEl = document.querySelector("#poll-close-btn");
+const pollCloseResultEl = document.querySelector("#poll-close-result");
 
 let socket = null;
 
@@ -65,6 +67,19 @@ pollFormEl.addEventListener("submit", (e) => {
     } else {
       pollResultEl.textContent = res.reason;
       pollResultEl.className = "error";
+    }
+  });
+});
+
+pollCloseBtnEl.addEventListener("click", () => {
+  const room = pollRoomEl.value;
+  socket.emit("poll:close", { room }, (res) => {
+    if (res.ok) {
+      pollCloseResultEl.textContent = `Sondage clos dans ${room}`;
+      pollCloseResultEl.className = "";
+    } else {
+      pollCloseResultEl.textContent = res.reason;
+      pollCloseResultEl.className = "error";
     }
   });
 });
