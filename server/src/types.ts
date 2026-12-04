@@ -1,5 +1,3 @@
-// Les 3 types fournis par le sujet.
-
 export type Participant = {
   pseudo: string;
   room: string | null;

@@ -4,6 +4,10 @@ const input = document.querySelector("#pseudo-input");
 const errorEl = document.querySelector("#pseudo-error");
 const okEl = document.querySelector("#pseudo-ok");
 const pseudoValueEl = document.querySelector("#pseudo-value");
+const roomsEl = document.querySelector("#rooms");
+const roomsListEl = document.querySelector("#rooms-list");
+const roomCurrentEl = document.querySelector("#room-current");
+const roomPresenceEl = document.querySelector("#room-presence");
 
 let socket = null;
 
@@ -32,6 +36,31 @@ function connecter(pseudo) {
     statusEl.className = "status ko";
     form.style.display = "block";
     okEl.style.display = "none";
+    roomsEl.style.display = "none";
+  });
+
+  socket.on("rooms:list", (rooms) => {
+    roomsListEl.innerHTML = "";
+    for (const room of rooms) {
+      const btn = document.createElement("button");
+      btn.textContent = room;
+      btn.addEventListener("click", () => socket.emit("room:join", room));
+      roomsListEl.appendChild(btn);
+    }
+    roomsEl.style.display = "block";
+  });
+
+  socket.on("room:joined", (room) => {
+    roomCurrentEl.textContent = room;
+  });
+
+  socket.on("room:presence", (pseudos) => {
+    roomPresenceEl.innerHTML = "";
+    for (const p of pseudos) {
+      const li = document.createElement("li");
+      li.textContent = p;
+      roomPresenceEl.appendChild(li);
+    }
   });
 }
 

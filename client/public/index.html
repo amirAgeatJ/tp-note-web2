@@ -16,6 +16,14 @@
   <p id="pseudo-error" class="error"></p>
   <p id="pseudo-ok" style="display:none">Connecté en tant que <strong id="pseudo-value"></strong></p>
 
+  <div id="rooms" style="display:none">
+    <h2>Salles</h2>
+    <div id="rooms-list"></div>
+    <p>Salle actuelle : <strong id="room-current">aucune</strong></p>
+    <h3>Présents</h3>
+    <ul id="room-presence"></ul>
+  </div>
+
   <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
   <script src="config.js"></script>
   <script src="participant.js"></script>
