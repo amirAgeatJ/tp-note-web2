@@ -10,8 +10,19 @@ const pollChoicesEl = document.querySelector("#poll-choices");
 const pollResultEl = document.querySelector("#poll-open-result");
 const pollCloseBtnEl = document.querySelector("#poll-close-btn");
 const pollCloseResultEl = document.querySelector("#poll-close-result");
+const pollLiveResultsEl = document.querySelector("#poll-live-results");
 
 let socket = null;
+let pollActuel = null;
+
+function afficherResultatsDirect(poll, results) {
+  pollLiveResultsEl.innerHTML = "";
+  for (const choice of poll.choices) {
+    const li = document.createElement("li");
+    li.textContent = `${choice} : ${results[choice] ?? 0}`;
+    pollLiveResultsEl.appendChild(li);
+  }
+}
 
 function connecter(token) {
   if (socket) socket.disconnect();
@@ -48,6 +59,12 @@ function connecter(token) {
       pollRoomEl.appendChild(option);
     }
   });
+
+  socket.on("poll:results", ({ pollId, results }) => {
+    if (pollActuel && pollActuel.id === pollId) {
+      afficherResultatsDirect(pollActuel, results);
+    }
+  });
 }
 
 pollFormEl.addEventListener("submit", (e) => {
@@ -64,6 +81,8 @@ pollFormEl.addEventListener("submit", (e) => {
       pollResultEl.textContent = `Sondage ouvert dans ${res.poll.room} : ${res.poll.question}`;
       pollResultEl.className = "";
       pollFormEl.reset();
+      pollActuel = res.poll;
+      afficherResultatsDirect(pollActuel, Object.fromEntries(pollActuel.choices.map((c) => [c, 0])));
     } else {
       pollResultEl.textContent = res.reason;
       pollResultEl.className = "error";
@@ -77,6 +96,8 @@ pollCloseBtnEl.addEventListener("click", () => {
     if (res.ok) {
       pollCloseResultEl.textContent = `Sondage clos dans ${room}`;
       pollCloseResultEl.className = "";
+      pollActuel = null;
+      pollLiveResultsEl.innerHTML = "";
     } else {
       pollCloseResultEl.textContent = res.reason;
       pollCloseResultEl.className = "error";

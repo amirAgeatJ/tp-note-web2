@@ -121,6 +121,9 @@ io.on("connection", (socket) => {
       counts[choice] = (counts[choice] ?? 0) + 1;
       pollVotes.set(poll.id, counts);
 
+      io.to(poll.room).emit("poll:results", { pollId: poll.id, results: counts });
+      admin.emit("poll:results", { pollId: poll.id, room: poll.room, results: counts });
+
       ack({ ok: true });
     }
   );

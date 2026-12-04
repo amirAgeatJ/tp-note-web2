@@ -16,6 +16,8 @@ const pollResultsEl = document.querySelector("#poll-results");
 const pollChoicesEl = document.querySelector("#poll-choices");
 const pollVoteResultEl = document.querySelector("#poll-vote-result");
 
+let pollCourant = null;
+
 function voter(pollId, choice) {
   socket.emit("vote", { pollId, choice }, (res) => {
     if (res.ok) {
@@ -30,6 +32,7 @@ function voter(pollId, choice) {
 }
 
 function afficherSondage(poll, results) {
+  pollCourant = poll;
   pollSectionEl.style.display = "block";
   pollNoneEl.style.display = "none";
   pollEl.style.display = "block";
@@ -53,9 +56,20 @@ function afficherSondage(poll, results) {
 }
 
 function aucunSondage() {
+  pollCourant = null;
   pollSectionEl.style.display = "block";
   pollNoneEl.style.display = "block";
   pollEl.style.display = "none";
+}
+
+function mettreAJourResultats(pollId, results) {
+  if (!pollCourant || pollCourant.id !== pollId) return;
+  pollResultsEl.innerHTML = "";
+  for (const choice of pollCourant.choices) {
+    const li = document.createElement("li");
+    li.textContent = `${choice} : ${results[choice] ?? 0}`;
+    pollResultsEl.appendChild(li);
+  }
 }
 
 let socket = null;
@@ -111,6 +125,10 @@ function connecter(pseudo) {
   socket.on("poll:closed", ({ poll, results }) => {
     afficherSondage({ ...poll, open: false }, results);
     pollVoteResultEl.textContent = "Sondage clos";
+  });
+
+  socket.on("poll:results", ({ pollId, results }) => {
+    mettreAJourResultats(pollId, results);
   });
 
   socket.on("room:presence", (pseudos) => {
